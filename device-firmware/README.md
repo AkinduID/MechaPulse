@@ -23,8 +23,14 @@ The MechaPulse device firmware runs on an **ESP32** microcontroller using the **
 ```
 device-firmware/
 ├── src/
-│   └── main.cpp              # Main firmware source
-├── include/                  # Project header files
+│   ├── main.cpp              # Firmware orchestration and publish schedule
+│   ├── network.cpp           # WiFi and MQTT connectivity/reconnection
+│   └── telemetry.cpp         # JSON telemetry serialization and publishing
+├── inc/
+│   ├── config.h              # Runtime/network settings
+│   ├── network.h             # Network module interface
+│   ├── secrets.example.h     # Local configuration template
+│   └── telemetry.h           # Telemetry module interface
 ├── lib/                      # Private project libraries
 ├── legacy-sketches/
 │   ├── mqtt/
@@ -50,34 +56,28 @@ device-firmware/
 
 ## Firmware Overview
 
-`src/main.cpp` implements the following behaviour:
+The active firmware separates responsibilities across `inc/` interfaces and
+`src/` implementations:
 
-1. **`setup()`**  
-   - Initialize serial port at 115 200 baud.  
-   - Connect to WiFi using the configured SSID and password.  
-   - Connect to the MQTT broker with username/password authentication.
+1. **`main.cpp`** initializes the network module and schedules telemetry every
+   10 seconds.
+2. **`network.cpp`** maintains WiFi and MQTT connectivity, retries connections,
+   and exposes a publish interface.
+3. **`telemetry.cpp`** serializes and publishes the current sample payload.
 
-2. **`loop()`**  
-   - Build a JSON payload containing device ID, sensor type, and sensor values.  
-   - Publish the payload to the MQTT topic `esp/test`.  
-   - Wait 10 seconds and repeat.
+The sensor values are still hard-coded sample values; no sensor is currently
+read by this firmware.
 
 ---
 
 ## Configuration
 
-Edit the constants at the top of `src/main.cpp` before building:
+Create a local `inc/secrets.h` from `inc/secrets.example.h` and replace its
+placeholder values before building. `inc/secrets.h` is ignored by Git.
 
-```cpp
-const char* ssid         = "YOUR_WIFI_SSID";
-const char* password     = "YOUR_WIFI_PASSWORD";
-const char* mqttServer   = "192.168.x.x";      // MQTT broker IP
-const int   mqttPort     = 1883;
-const char* mqttUser     = "your_mqtt_user";
-const char* mqttPassword = "your_mqtt_password";
-```
-
-> **Security note:** Never commit real credentials to version control. Use a separate, Git-ignored configuration header in production.
+> **Security note:** Credentials that were previously committed should be
+> rotated at the WiFi/broker provider. Removing them from the current source
+> does not remove them from Git history.
 
 ---
 
@@ -164,8 +164,8 @@ Declared in `platformio.ini` and resolved automatically by PlatformIO:
 | Library | Purpose |
 |---------|---------|
 | `WiFi` (built-in ESP32) | WiFi connectivity |
-| `PubSubClient` | MQTT client |
-| `ArduinoJson` | JSON serialization/deserialization |
+| `PubSubClient` (`^2.8`) | MQTT client |
+| `ArduinoJson` (`^6.21.5`) | JSON serialization |
 
 ---
 
