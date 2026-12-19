@@ -111,13 +111,13 @@ pio device monitor --baud 115200
 ### Expected Serial Output
 
 ```
-Connected to the WiFi network
-Connecting to MQTT...
-connected
-Sending message to MQTT topic..
+Connecting to WiFi
+Connected to WiFi
+Connecting to MQTT
+Connected to MQTT
+Sending telemetry to MQTT
 {"device":"ESP32","sensorType":"Temperature","values":[20,21,23]}
-Success sending message
--------------
+Telemetry sent
 ```
 
 ---

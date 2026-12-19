@@ -11,6 +11,7 @@ WiFiClient wifiClient;
 PubSubClient mqttClient(wifiClient);
 unsigned long lastWifiAttempt = 0;
 unsigned long lastMqttAttempt = 0;
+bool wifiWasConnected = false;
 constexpr unsigned long reconnectIntervalMs = 5000;
 }  // namespace
 
@@ -27,6 +28,7 @@ void maintain() {
   const unsigned long now = millis();
 
   if (WiFi.status() != WL_CONNECTED) {
+    wifiWasConnected = false;
     if (mqttClient.connected()) {
       mqttClient.disconnect();
     }
@@ -37,6 +39,11 @@ void maintain() {
       Serial.println("Retrying WiFi connection");
     }
     return;
+  }
+
+  if (!wifiWasConnected) {
+    wifiWasConnected = true;
+    Serial.println("Connected to WiFi");
   }
 
   if (!mqttClient.connected()) {
