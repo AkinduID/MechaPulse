@@ -47,9 +47,20 @@ Audio is captured in two ways depending on the deployment stage:
 | Method | Where | Details |
 |--------|-------|---------|
 | Desktop microphone | Raspberry Pi / PC | `sounddevice` library, 48 kHz, mono, 5-second windows |
-| SD card logging | ESP32 (future) | Raw WAV files saved to SD card for offline labelling |
+| MAX9814 microphone | ESP32 | ADC1 GPIO 34, 16 kHz, 2048-sample windows; features sent over MQTT |
 
-Each recording session produces a 5-second WAV file (`test.wav`) that is immediately processed for features.
+Each desktop recording session produces a 5-second WAV file (`test.wav`) that
+is immediately processed for features. The ESP32 instead publishes the eight
+computed features (`RMS`, `Mean`,
+`MA1`–`MA3`, `F1`–`F3`) to MQTT topic `esp/test`. The backend subscribes to that
+topic, passes the features to the production classifier, publishes the
+prediction to `esp/predictions`, and exposes it at `GET /latest-prediction`.
+
+> **Model calibration:** Existing training features come from 48 kHz desktop
+> recordings. The MAX9814 path uses 16 kHz ADC samples and automatic gain
+> control, so the feature ranges can differ. Retrain or validate the model on
+> labeled recordings made with the MAX9814 before treating its predictions as
+> reliable.
 
 ### Available Datasets
 

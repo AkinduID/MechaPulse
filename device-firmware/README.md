@@ -49,8 +49,18 @@ device-firmware/
 |-----------|---------------|
 | Microcontroller | ESP32 DevKit (any variant) |
 | WiFi | 2.4 GHz 802.11 b/g/n (built-in to ESP32) |
-| Microphone | I2S MEMS microphone (for audio capture) |
+| Microphone | MAX9814 analog microphone amplifier |
 | Power | 5 V via USB or 3.3 V regulated supply |
+
+### MAX9814 Wiring
+
+Power the MAX9814 from **3.3 V** and connect its `GND` to ESP32 ground.
+Connect `OUT` to **GPIO 34** (ADC1); leave the ESP32's WiFi active on ADC1.
+The module's analog output is sampled at 16 kHz in 2048-sample windows.
+
+The MAX9814's automatic gain control changes signal amplitude. Its `RMS`,
+`Mean`, and FFT magnitude values therefore need calibration with recordings
+from this exact sensor before relying on model predictions.
 
 ---
 
@@ -59,14 +69,16 @@ device-firmware/
 The active firmware separates responsibilities across `inc/` interfaces and
 `src/` implementations:
 
-1. **`main.cpp`** initializes the network module and schedules telemetry every
-   10 seconds.
+1. **`main.cpp`** initializes audio capture and the network, then captures and
+   publishes a feature window once per second.
 2. **`network.cpp`** maintains WiFi and MQTT connectivity, retries connections,
    and exposes a publish interface.
-3. **`telemetry.cpp`** serializes and publishes the current sample payload.
+3. **`audio.cpp`** samples the MAX9814 ADC output, calculates RMS and mean
+   absolute amplitude, and finds the three largest FFT bins.
+4. **`telemetry.cpp`** publishes the eight named model features as JSON.
 
-The sensor values are still hard-coded sample values; no sensor is currently
-read by this firmware.
+The MQTT feature topic defaults to `esp/test`. Configure the backend to connect
+to the same broker and subscribe to that topic.
 
 ---
 
@@ -116,7 +128,7 @@ Connected to WiFi
 Connecting to MQTT
 Connected to MQTT
 Sending telemetry to MQTT
-{"device":"ESP32","sensorType":"Temperature","values":[20,21,23]}
+{"device":"ESP32","sensorType":"MAX9814","sampleRate":16000,"sampleCount":2048,"features":{"RMS":...,"Mean":...,"MA1":...,"MA2":...,"MA3":...,"F1":...,"F2":...,"F3":...}}
 Telemetry sent
 ```
 
@@ -129,18 +141,28 @@ The firmware publishes JSON messages to the topic `esp/test`:
 ```json
 {
   "device": "ESP32",
-  "sensorType": "Temperature",
-  "values": [20, 21, 23]
+  "sensorType": "MAX9814",
+  "sampleRate": 16000,
+  "sampleCount": 2048,
+  "features": {
+    "RMS": 0.0,
+    "Mean": 0.0,
+    "MA1": 0.0,
+    "MA2": 0.0,
+    "MA3": 0.0,
+    "F1": 0.0,
+    "F2": 0.0,
+    "F3": 0.0
+  }
 }
 ```
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `device` | string | Device identifier |
-| `sensorType` | string | Type of sensor data |
-| `values` | array of numbers | Sensor readings |
-
-Future firmware versions will replace `values` with the 8-element audio feature vector (`RMS`, `Mean`, `MA1–3`, `F1–3`) used by the ML model.
+| `sensorType` | string | `MAX9814` microphone module |
+| `sampleRate` / `sampleCount` | integer | ADC sample rate and samples per FFT window |
+| `features` | object | The eight named model inputs |
 
 ---
 
@@ -166,6 +188,7 @@ Declared in `platformio.ini` and resolved automatically by PlatformIO:
 | `WiFi` (built-in ESP32) | WiFi connectivity |
 | `PubSubClient` (`^2.8`) | MQTT client |
 | `ArduinoJson` (`^6.21.5`) | JSON serialization |
+| `arduinoFFT` (`^2.0.4`) | FFT feature extraction |
 
 ---
 
@@ -174,8 +197,8 @@ Declared in `platformio.ini` and resolved automatically by PlatformIO:
 | Feature | Status |
 |---------|--------|
 | WiFi + MQTT telemetry | ✅ Complete |
-| Audio capture (I2S microphone) | 🔄 In progress |
-| On-device FFT feature extraction | 🔄 In progress |
+| MAX9814 ADC audio capture | ✅ Complete |
+| On-device FFT feature extraction | ✅ Complete |
 | TinyML inference (TensorFlow Lite) | 📋 Planned |
 | SD card logging | 📋 Planned |
 | OTA firmware updates | 📋 Planned |

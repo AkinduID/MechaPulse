@@ -20,6 +20,7 @@ void begin() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(config::wifiSsid, config::wifiPassword);
   mqttClient.setServer(config::mqttServer, config::mqttPort);
+  mqttClient.setBufferSize(512);
   lastWifiAttempt = millis();
   Serial.println("Connecting to WiFi");
 }
