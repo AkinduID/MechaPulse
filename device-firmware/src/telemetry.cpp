@@ -7,16 +7,23 @@
 #include "network.h"
 
 namespace telemetry {
-bool publishSample() {
-  StaticJsonDocument<192> document;
+bool publishSample(const audio::Features& features) {
+  StaticJsonDocument<384> document;
   document["device"] = "ESP32";
-  document["sensorType"] = "Temperature";
-  JsonArray values = document.createNestedArray("values");
-  values.add(20);
-  values.add(21);
-  values.add(23);
+  document["sensorType"] = "MAX9814";
+  document["sampleRate"] = audio::sampleRateHz;
+  document["sampleCount"] = audio::sampleCount;
+  JsonObject featureValues = document.createNestedObject("features");
+  featureValues["RMS"] = features.rms;
+  featureValues["Mean"] = features.mean;
+  featureValues["MA1"] = features.ma1;
+  featureValues["MA2"] = features.ma2;
+  featureValues["MA3"] = features.ma3;
+  featureValues["F1"] = features.f1;
+  featureValues["F2"] = features.f2;
+  featureValues["F3"] = features.f3;
 
-  char payload[128];
+  char payload[384];
   const size_t payloadLength = serializeJson(document, payload, sizeof(payload));
   if (payloadLength == 0 || payloadLength >= sizeof(payload)) {
     Serial.println("Failed to serialize telemetry");

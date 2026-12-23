@@ -1,11 +1,13 @@
 #include <Arduino.h>
 
+#include "audio.h"
 #include "config.h"
 #include "network.h"
 #include "telemetry.h"
 
 void setup() {
   Serial.begin(115200);
+  audio::begin();
   network::begin();
 }
 
@@ -17,7 +19,9 @@ void loop() {
 
   if (network::isMqttConnected() &&
       (lastPublish == 0 || now - lastPublish >= config::publishIntervalMs)) {
-    telemetry::publishSample();
+    audio::Features features{};
+    audio::captureFeatures(features);
+    telemetry::publishSample(features);
     lastPublish = now;
   }
 }

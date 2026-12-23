@@ -47,14 +47,25 @@ desktop-app/
 
 ### Running the Backend
 
-**Lightweight server** (accepts pre-computed feature vectors):
+**MQTT + HTTP server** (subscribes to ESP32 audio features, runs the model,
+publishes predictions, and accepts pre-computed feature vectors):
 
 ```bash
-cd desktop-app
-uv run --project .. python backend/main.py
+cd desktop-app/backend
+uv lock
+uv sync
+uv run python main.py
 ```
 
-**Full-featured server** (also supports local microphone recording):
+Set `MECHAPULSE_MQTT_HOST` and `MECHAPULSE_MQTT_PORT` to the broker used by the
+ESP32. Optionally set `MECHAPULSE_MQTT_USERNAME` and
+`MECHAPULSE_MQTT_PASSWORD`; `MECHAPULSE_MQTT_FEATURES_TOPIC` defaults to
+`esp/test`, and `MECHAPULSE_MQTT_PREDICTIONS_TOPIC` defaults to
+`esp/predictions`. The HTTP `GET /latest-prediction` endpoint returns the most
+recent MQTT prediction.
+
+**Local-recording server** (legacy; supports local microphone recording but
+does not subscribe to MQTT):
 
 ```bash
 cd desktop-app
@@ -69,6 +80,7 @@ Both servers listen on port `8000` by default.
 |--------|------|-------------|
 | `GET` | `/` | Health check |
 | `POST` | `/predict` | Predict machine failure from feature vector |
+| `GET` | `/latest-prediction` | Return the latest prediction produced from MQTT audio features |
 | `POST` | `/start-recording` | Start microphone capture loop and return prediction |
 | `POST` | `/stop-recording` | Stop the recording loop |
 | `POST` | `/receive-request` | Acknowledge an incoming alert from an edge device |

@@ -37,5 +37,6 @@ constexpr char mqttUser[] = MECHAPULSE_MQTT_USER;
 constexpr char mqttPassword[] = MECHAPULSE_MQTT_PASSWORD;
 constexpr char mqttClientId[] = "MechaPulse-ESP32";
 constexpr char telemetryTopic[] = "esp/test";
-constexpr unsigned long publishIntervalMs = 10000;
+constexpr int microphonePin = 34;
+constexpr unsigned long publishIntervalMs = 1000;
 }  // namespace config
