@@ -89,7 +89,7 @@ Responsibilities:
 - Serialize data as a JSON payload and publish to an MQTT topic (e.g., `esp/test`).
 - Handle reconnection logic on network or broker failure.
 
-Key configuration (in `src/main.cpp`):
+Key configuration (in the Git-ignored `device-firmware/inc/secrets.h`):
 
 | Parameter | Description |
 |-----------|-------------|

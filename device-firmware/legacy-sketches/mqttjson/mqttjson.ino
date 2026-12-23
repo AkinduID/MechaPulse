@@ -2,12 +2,12 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
  
-const char* ssid = "Galaxy M11126f";
-const char* password =  "agcn7714";
-const char* mqttServer = "192.168.45.190";
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password =  "YOUR_WIFI_PASSWORD";
+const char* mqttServer = "YOUR_MQTT_BROKER_HOST";
 const int mqttPort = 1883;
-const char* mqttUser = "neo";
-const char* mqttPassword = "pixel";
+const char* mqttUser = "YOUR_MQTT_USERNAME";
+const char* mqttPassword = "YOUR_MQTT_PASSWORD";
  
 WiFiClient espClient;
 PubSubClient client(espClient);

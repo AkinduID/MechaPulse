@@ -3,15 +3,15 @@
 // Code for the ESP32
 #include "WiFi.h"
 
-const char* ssid = "Galaxy M11126f";                 // Your personal network SSID
-const char* wifi_password = "agcn7714"; // Your personal network password
+const char* ssid = "YOUR_WIFI_SSID";
+const char* wifi_password = "YOUR_WIFI_PASSWORD";
 
 // MQTT
-const char* mqtt_server = "192.168.45.190";  // IP of the MQTT broker
+const char* mqtt_server = "YOUR_MQTT_BROKER_HOST";
 const char* humidity_topic = "home/livingroom/humidity";
 const char* temperature_topic = "home/livingroom/temperature";
-const char* mqtt_username = "neo"; // MQTT username
-const char* mqtt_password = "pixel"; // MQTT password
+const char* mqtt_username = "YOUR_MQTT_USERNAME";
+const char* mqtt_password = "YOUR_MQTT_PASSWORD";
 const char* clientID = "client_livingroom"; // MQTT client ID
 
 // Initialise the WiFi and MQTT Client objects
